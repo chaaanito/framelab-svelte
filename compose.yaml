@@ -1,0 +1,18 @@
+services:
+  photobooth:
+    build: .
+    ports:
+      - "8080:8080"
+    # Optional only if the download origin differs (e.g. localhost kiosk):
+    # environment:
+    #   PUBLIC_BASE_URL: "https://booth.example.com"
+    volumes:
+      - photos:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  photos:

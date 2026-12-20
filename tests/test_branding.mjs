@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {newConfig,normalizeConfig} from '../src/lib/settings.js';
+import {fonts,captionFont,captionBox,logoBox,logoSlot,moveBrand,scaleLogo,loadCaptionFont} from '../src/lib/branding.js';
+import {render,layers} from '../src/lib/collage.js';
+const c=normalizeConfig({...newConfig(),ratio:'3:2',caption:'Sugar Rush',textFont:'fredoka',textWeight:700,textX:30,textY:90,textOutline:.2,textShadow:true,logoData:'data:image/png;base64,AA==',logoX:70,logoY:10,logoSize:20,logoOpacity:60,logoAngle:20});
+assert.equal(fonts.length,9);assert.match(captionFont(c,1800),/700 72px "Fredoka"/);assert.deepEqual(normalizeConfig(c),c);assert.equal(normalizeConfig({textFont:'bad',logoSize:999,logoOpacity:-1}).textFont,'system');assert.equal(normalizeConfig({logoSize:999,logoOpacity:-1}).logoSize,100);assert.equal(normalizeConfig({logoSize:999,logoOpacity:-1}).logoOpacity,0);
+const logo={naturalWidth:400,naturalHeight:200};const b=logoBox(c,logo,1800,1200);assert.equal(b.w,360);assert.equal(b.h,180);assert.equal(b.x,1080);assert.equal(b.y,30);assert.equal(logoSlot(c,logo,1800,1200).angle,20);
+assert.deepEqual(moveBrand(c,'logo',180,120,1800,1200),{logoX:80,logoY:20});assert.deepEqual(moveBrand(c,'caption',-1800,1200,1800,1200),{textX:0,textY:100});assert.equal(scaleLogo(c,logo,1620,300,1440,210,1800,1200),40);
+for(const [W,H] of [[900,600],[1800,1200],[2400,1600],[900,1600]]){const b=logoBox(c,logo,W,H);assert.equal(b.w/b.h,2);assert(Math.abs((b.x+b.w/2)/W-.7)<1e-9);}
+let calls=[];const ctx=new Proxy({}, {get(t,k){return k in t?t[k]:(...args)=>{calls.push([k,...args]);if(k==='measureText')return {width:200};}},set(t,k,v){calls.push([k,v]);t[k]=v;return true;}});const canvas={getContext:()=>ctx,getBoundingClientRect:()=>({width:450})};
+assert(captionBox(ctx,c,1800,1200).w>200);
+render(canvas,c,[],false,[null,null,logo]);assert(calls.some(a=>a[0]==='strokeText'&&a[1]==='Sugar Rush'));assert(calls.some(a=>a[0]==='fillText'&&a[1]==='Sugar Rush'&&a[2]===540&&a[3]===1080));assert(calls.some(a=>a[0]==='globalAlpha'&&a[1]===.6));assert(calls.some(a=>a[0]==='drawImage'&&a[1]===logo));assert(!calls.some(a=>a[0]==='setLineDash'));calls=[];render(canvas,c,[],true,[null,null,logo],0,'logo');assert(calls.some(a=>a[0]==='setLineDash'));assert.equal(calls.filter(a=>a[0]==='strokeRect').length,5);
+let loaded=false;globalThis.document={fonts:{load:async(font,text)=>{assert.match(font,/Fredoka/);assert.equal(text,'Sugar Rush');loaded=true;}}};await loadCaptionFont(c);assert(loaded);loaded=false;globalThis.Image=class{set src(v){queueMicrotask(()=>this.onload());}};const imgs=await layers(c);assert(loaded);assert(imgs[2] instanceof Image);
+console.log('PASS: branding migration, font selection/loading, logo aspect ratio/position/scale, preview and export layer ordering and selection exclusion');

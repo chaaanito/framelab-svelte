@@ -1,0 +1,25 @@
+{
+  "name": "framelab-photobooth",
+  "version": "4.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "test": "node tests/test_ai.mjs && node tests/test_settings.mjs && node tests/test_configuration.mjs && node tests/test_geometry.mjs && node tests/test_camera_ratio.mjs && node tests/test_gesture_feedback.mjs && node tests/test_branding.mjs && node tests/test_framing.mjs && node tests/test_preview_gesture.mjs"
+  },
+  "dependencies": {
+    "svelte": "5.38.7",
+    "@fontsource/poppins": "^5.0.0",
+    "@fontsource/montserrat": "^5.0.0",
+    "@fontsource/playfair-display": "^5.0.0",
+    "@fontsource/fredoka": "^5.0.0",
+    "@fontsource/pacifico": "^5.0.0",
+    "@fontsource/caveat": "^5.0.0",
+    "@fontsource/bebas-neue": "^5.0.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "5.1.1",
+    "vite": "6.3.6"
+  }
+}
